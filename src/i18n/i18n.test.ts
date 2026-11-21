@@ -21,13 +21,13 @@ describe('translations', () => {
     for (const k of Object.keys(all)) if (typeof all[k] === 'function') expect((other[k] as (...a: unknown[]) => unknown).length, k).toBe((all[k] as (...a: unknown[]) => unknown).length);
   });
   test('switches language and handles plurals', () => {
-    expect(t('lib.meta', 1, 100)).toBe('1 bar · 100 bpm · Trumpet in B♭');
+    expect(t('lib.meta', 1, 100)).toBe('1 bar · 100 beats a minute');
     setLangForTests('it');
-    expect(t('lib.meta', 16, 100)).toBe('16 battute · 100 bpm · Tromba in Si♭');
+    expect(t('lib.meta', 16, 100)).toBe('16 battute · 100 battiti al minuto');
     expect(t('lib.greeting')).toBe('Pronto a suonare?');
     setLangForTests('de');
-    expect(t('lib.meta', 1, 100)).toBe('1 Takt · 100 bpm · Trompete in B');
-    expect(t('lib.meta', 16, 100)).toBe('16 Takte · 100 bpm · Trompete in B');
+    expect(t('lib.meta', 1, 100)).toBe('1 Takt · 100 Schläge pro Minute');
+    expect(t('lib.meta', 16, 100)).toBe('16 Takte · 100 Schläge pro Minute');
   });
   test('detects the device language', () => {
     expect(detectLang(['it-IT', 'en'])).toBe('it');

@@ -9,7 +9,7 @@ import { AddSongDialog } from './AddSongDialog';
 import { ConfirmDialog, Dialog } from '../ui/Dialog';
 import { deleteSong, saveSong } from '../db/repo';
 import { duplicateSong, renameSong } from '../model/songOps';
-import { thisWeek } from '../music/week';
+import { STAR_SECONDS, thisWeek } from '../music/week';
 import { partForBar, songParts } from '../music/parts';
 import { toMusicXml } from '../io/musicxmlWrite';
 import { downloadBytes, fileName } from '../io/download';
@@ -36,6 +36,7 @@ export function Library() {
 
   if (!ready) return null;
   const stars = week.filter((d) => d.practised).length;
+  const todayDone = week.some((d) => d.today && d.practised);
 
   return (
     <div className="library">
@@ -52,6 +53,9 @@ export function Library() {
               </li>
             ))}
           </ol>
+          <p className="week-hint">
+            {todayDone ? t('lib.starDone') : t('lib.starTodo', Math.round(STAR_SECONDS / 60))}
+          </p>
         </section>
       </div>
 
@@ -147,7 +151,7 @@ function SongCard({ song, chip, onRename, onDuplicate, onExport, onDelete }: {
     <article className="song-card card">
       <a className="song-card-link" href={routeHref({ name: 'player', songId: song.id })}>
         <SongPreview song={song} />
-        <h3 className="song-card-title">{song.title}</h3>
+        <h2 className="song-card-title">{song.title}</h2>
         <p className="muted song-card-meta">{t('lib.meta', song.bars.length, song.tempo)}</p>
         {chip && <span className="chip"><Icon name="play" size={14} /> {chip}</span>}
       </a>

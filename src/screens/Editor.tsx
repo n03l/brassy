@@ -201,35 +201,35 @@ function Editor({ initial: initialProp }: { initial: Song }) {
         </div>
       </header>
 
-      <section className="card score-card editor-score" aria-label={t('edit.musicAria')}>
-        {firstIssue && (
-          <div className="barcheck" role="status">
-            <Icon name="warn" />
-            <div className="barcheck-text">
-              <strong>{issueMessage(firstIssue, song)}</strong>
-              {issues.length > 1 && <span className="muted small"> {t('edit.moreBars', issues.length - 1)}</span>}
-            </div>
-            <div className="barcheck-fixes">
-              {firstIssue.kind === 'short' ? (
-                <>
-                  <button className="btn btn--small" onClick={() => commit(ops.fillWithRests(song, firstIssue.bar), sel, false)}>{fillLabel(firstIssue)}</button>
-                  {!song.bars[firstIssue.bar]!.pickup && canBePickup(song, firstIssue.bar) && (
-                    <button className="btn btn--small" onClick={() => commit(ops.togglePickup(song, firstIssue.bar), sel, false)}>{t('edit.makePickup')}</button>
-                  )}
-                  {canLengthenLast(song.bars[firstIssue.bar]!, firstIssue) && (
-                    <button className="btn btn--small" onClick={() => commit(ops.lengthenLast(song, firstIssue.bar), sel, false)}>{t('edit.lengthen')}</button>
-                  )}
-                </>
-              ) : (
-                <button className="btn btn--small" onClick={() => commit(ops.moveExtraToNext(song, firstIssue.bar), sel, false)}>{t('edit.moveExtra')}</button>
-              )}
-              <button className="btn btn--small btn--ghost" onClick={() => {
-                const b = song.bars[firstIssue.bar]!;
-                h.select(b.events.length ? { bar: firstIssue.bar, event: 0 } : ops.moveSelection(song, { bar: firstIssue.bar, event: 0 }, -1));
-              }}>{t('edit.showMe')}</button>
-            </div>
+      {firstIssue && (
+        <div className="barcheck" role="status">
+          <Icon name="warn" />
+          <div className="barcheck-text">
+            <strong>{issueMessage(firstIssue, song)}</strong>
+            {issues.length > 1 && <span className="muted small"> {t('edit.moreBars', issues.length - 1)}</span>}
           </div>
-        )}
+          <div className="barcheck-fixes">
+            {firstIssue.kind === 'short' ? (
+              <>
+                <button className="btn btn--small" onClick={() => commit(ops.fillWithRests(song, firstIssue.bar), sel, false)}>{fillLabel(firstIssue)}</button>
+                {!song.bars[firstIssue.bar]!.pickup && canBePickup(song, firstIssue.bar) && (
+                  <button className="btn btn--small" onClick={() => commit(ops.togglePickup(song, firstIssue.bar), sel, false)}>{t('edit.makePickup')}</button>
+                )}
+                {canLengthenLast(song.bars[firstIssue.bar]!, firstIssue) && (
+                  <button className="btn btn--small" onClick={() => commit(ops.lengthenLast(song, firstIssue.bar), sel, false)}>{t('edit.lengthen')}</button>
+                )}
+              </>
+            ) : (
+              <button className="btn btn--small" onClick={() => commit(ops.moveExtraToNext(song, firstIssue.bar), sel, false)}>{t('edit.moveExtra')}</button>
+            )}
+            <button className="btn btn--small btn--ghost" onClick={() => {
+              const b = song.bars[firstIssue.bar]!;
+              h.select(b.events.length ? { bar: firstIssue.bar, event: 0 } : ops.moveSelection(song, { bar: firstIssue.bar, event: 0 }, -1));
+            }}>{t('edit.showMe')}</button>
+          </div>
+        </div>
+      )}
+      <section className="card score-card editor-score" aria-label={t('edit.musicAria')}>
         <div className="score-scroll" ref={scrollRef}>
           <div className="score-wrap">
             <div className="score-host" ref={hostRef} />

@@ -12,7 +12,7 @@ import { Icon } from '../ui/Icon';
 import { setCurrentSong } from '../app/currentSong';
 import { LoopOverlay, type LoopRange } from '../player/LoopOverlay';
 import { LoopPanel } from '../player/LoopPanel';
-import { bumpy, DEFAULT_LADDER, loopDone, normalizeLadder, startLadder, type LadderConfig, type LadderState } from '../player/ladder';
+import { bumpy, DEFAULT_LADDER, defaultLoopRange, ladderStartSpeed, loopDone, normalizeLadder, startLadder, type LadderConfig, type LadderState } from '../player/ladder';
 import { getMeta, setMeta } from '../db/db';
 import { t } from '../i18n';
 
@@ -117,13 +117,19 @@ function Player({ song }: { song: Song }) {
       setLoopRange(null);
       return;
     }
-    // Default: the bars currently on screen.
-    const scroll = scrollRef.current!;
-    const hostTop = hostRef.current!.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
-    const inView = c.barsInView(scroll.scrollTop - hostTop, scroll.scrollTop - hostTop + scroll.clientHeight);
-    const range = inView ?? { first: 0, last: Math.min(3, Math.max(0, c.barCount - 1)) };
+    // Default: a short chunk from where the player is (or the first bar on screen), inside one part.
+    const cur0 = c.currentRef;
+    let from = cur0?.bar;
+    if (from === undefined) {
+      const scroll = scrollRef.current!;
+      const hostTop = hostRef.current!.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
+      from = c.barsInView(scroll.scrollTop - hostTop, scroll.scrollTop - hostTop + scroll.clientHeight)?.first ?? 0;
+    }
+    const range = defaultLoopRange(parts, from, c.barCount);
     setLoopRange(range);
-    setLadder(startLadder(speed));
+    const start = ladderStartSpeed(speed, ladderCfg.goal);
+    setLadder(startLadder(start));
+    setSpeed(start);
     const cur = c.currentRef;
     if (!cur || cur.bar < range.first || cur.bar > range.last) c.seekTo({ bar: range.first, event: 0 });
   }

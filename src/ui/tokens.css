@@ -16,7 +16,6 @@
   --radius: 24px;
   --radius-sm: 16px;
   --shadow: 0 4px 0 var(--line);
-  --focus: 0 0 0 4px #ffffff, 0 0 0 7px var(--blue);
   --font-head: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --font-ui: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --tap: 48px;
@@ -41,7 +40,10 @@ h2 { font-size: 26px; font-weight: 700; }
 h3 { font-size: 20px; font-weight: 700; }
 p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: none; box-shadow: var(--focus); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+::selection { background: var(--brass-soft); color: var(--text); }
+a { color: var(--blue-dark); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--blue); }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }

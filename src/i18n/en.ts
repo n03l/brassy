@@ -35,7 +35,9 @@ export const en = {
   'lib.weekAria': (n: number) => `This week: you practised on ${n} ${plural(n, 'day', 'days')}`,
   'lib.dayAria': (day: string, today: boolean, done: boolean) => `${day}${today ? ' (today)' : ''}: ${done ? 'practised' : 'not yet'}`,
   'lib.unreadable': (n: number) => `${n} ${plural(n, 'song', 'songs')} couldn't be opened. Ask a grown-up to look in Settings.`,
-  'lib.meta': (bars: number, bpm: number) => `${bars} ${plural(bars, 'bar', 'bars')} · ${bpm} bpm · Trumpet in B♭`,
+  'lib.meta': (bars: number, bpm: number) => `${bars} ${plural(bars, 'bar', 'bars')} · ${bpm} beats a minute`,
+  'lib.starTodo': (min: number) => `Play for ${min} ${plural(min, 'minute', 'minutes')} to get today's star.`,
+  'lib.starDone': "You got today's star!",
   'lib.keepGoing': 'Keep going',
   'lib.keepGoingPart': (n: number) => `Keep going: part ${n}`,
   'lib.add': 'Add a song',
@@ -81,7 +83,7 @@ export const en = {
   'add.leftOut': "Brassy left out a few things it can't show yet:",
   'add.another': 'Pick another',
   'add.addIt': 'Add this song',
-  'add.bpm': (bars: number, bpm: number) => `${bars} ${plural(bars, 'bar', 'bars')} · ${bpm} bpm`,
+  'add.bpm': (bars: number, bpm: number) => `${bars} ${plural(bars, 'bar', 'bars')} · ${bpm} beats a minute`,
   'add.scratch': 'Start from scratch',
   'add.name': 'Song name',
   'add.beats': 'Beats in a bar',
@@ -149,6 +151,10 @@ export const en = {
   'loop.goal': 'Goal',
   'loop.count': (n: number) => plural(n, 'loop', 'loops'),
   'loop.bumpy': 'That one was bumpy',
+  'loop.howTo': (every: number, step: number) => every === 1
+    ? `Play it once without a bump and it gets ${step}% faster.`
+    : `Play it ${every} times in a row without a bump and it gets ${step}% faster.`,
+  'loop.atGoal': 'You reached your goal speed!',
   'loop.bumpyHint': 'Keeps the speed the same for a bit longer',
   'loop.rules': 'Speed-up rules',
   'loop.lowerGoal': 'Lower goal',
@@ -270,7 +276,7 @@ export const en = {
   'set.language': 'Language',
   'set.langAuto': 'Same as this device',
   'drive.title': 'Google Drive backup',
-  'drive.notSetUp': 'Not set up in this copy of Brassy (no Google client id). See DEVELOPMENT.md.',
+  'drive.notSetUp': "Backup to Google Drive isn't available in this version of Brassy.",
   'drive.intro': 'Brassy saves one file, “Brassy backup.json”, in your Drive and can only see files it made itself. It backs up a few seconds after changes while signed in; Google sign-ins last about an hour.',
   'drive.disconnected': 'Not connected.',
   'drive.needsSignin': (email: string, unsynced: boolean) => `Connected to ${email || 'Google Drive'}. Sign in again to back up${unsynced ? ' (there are new changes)' : ''}.`,
@@ -324,7 +330,7 @@ export const en = {
   'backup.mergeTooBig': (n: number) => `Together that's more than ${n} songs. Delete some songs first.`,
 
   // Google sign-in and Drive
-  'auth.notSetUp': 'Google sign-in is not set up for this copy of Brassy.',
+  'auth.notSetUp': "Google sign-in isn't available in this version of Brassy.",
   'auth.mismatch': 'The sign-in answer did not match. Please try again.',
   'auth.cancelled': 'Google sign-in was cancelled.',
   'auth.failed': 'Google sign-in failed.',

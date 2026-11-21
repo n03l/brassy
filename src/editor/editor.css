@@ -1,4 +1,12 @@
-.editor { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.editor {
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "head" "check" "score" "pal";
+}
+.editor:not(:has(> .barcheck)) { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head" "score" "pal"; }
+.editor > .screen-head { grid-area: head; }
+.editor > .barcheck { grid-area: check; }
+.editor > .editor-score { grid-area: score; }
+.editor > .palette { grid-area: pal; }
 .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--brass); color: var(--text); font-weight: 800; font-size: 15px; margin-right: 10px; box-shadow: 0 2px 0 var(--brass-dark); }
 .save-state { font-size: 15px; font-weight: 700; }
 .head-tools { display: flex; gap: 10px; align-items: center; }
@@ -8,7 +16,7 @@
 .sel-box { position: absolute; border: 4px solid var(--brass); border-radius: 12px; background: rgba(242, 176, 30, 0.18); box-shadow: 0 0 0 2px #fff; }
 .bar-issue { position: absolute; border: 3px dashed var(--warn); border-radius: 8px; background: rgba(194, 65, 12, 0.05); }
 .barcheck {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 12px 0; padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 8px 12px;
   border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--radius-sm); color: var(--warn);
 }
 .barcheck-text { flex: 1; min-width: 180px; color: var(--text); }
@@ -25,35 +33,68 @@
 .pal-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .pal-len-row { flex-wrap: nowrap; }
 .pal-len { flex-direction: column; gap: 0; padding: 4px 6px; min-width: 56px; font-size: 13px; }
+/* Five equal length buttons that always fit their row: long names (Semiminima) wrap inside the button. */
+.pal-lengths { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 6px; }
+.pal-lengths .pal-len { min-width: 0; padding: 4px 2px; }
+.pal-len .pal-word { font-size: 12px; line-height: 1.1; text-align: center; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.pal-name--word { font-size: 28px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .pal-sign { font-size: 30px; min-width: 52px; padding: 0 8px; font-family: 'Times New Roman', serif; }
 .dot-glyph { width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin: 12px 0; }
-.pal-change { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+.pal-change { gap: 8px; }
 
 .pal-change .btn { white-space: nowrap; justify-content: flex-start; min-height: var(--tap); padding: 4px 14px; }
 .pal-delete { color: var(--warn); }
 .version-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
 .version-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--bg); }
 
-/* Tablets in landscape: Sign under Length and the Change buttons in 2 × 2, so the palette stays short and the
-   music gets the room. */
-@media (min-width: 1100px) {
+/* Landscape tablets and wider: the palette is a rail beside the music, so the music keeps the full height.
+   The bar check goes above the music (which has height to spare), so the whole rail stays free for the palette. */
+@media (min-width: 900px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "head head" "check pal" "score pal";
+  }
+  .editor:not(:has(> .barcheck)) { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head head" "score pal"; }
+  .editor > .palette {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 12px 18px 14px;
+    overflow-y: auto; min-height: 0;
+  }
+  /* The four Change buttons as a 2 × 2 grid; long labels wrap inside the button instead of adding rows. */
+  .editor > .palette .pal-change { display: grid; grid-template-columns: 1fr 1fr; }
+  .editor > .palette .pal-change .btn { white-space: normal; text-align: left; line-height: 1.15; padding: 6px 10px; font-size: 15px; gap: 6px; }
+}
+/* Landscape tablets with the browser bars showing: a little less spacing so the palette still fits. */
+@media (min-width: 900px) and (max-height: 720px) {
+  .editor > .palette { gap: 10px; padding-bottom: 10px; }
+}
+/* Short landscape screens (a small tablet, or browser bars showing): the group labels are hidden visually but stay
+   for screen readers, so the whole palette fits without scrolling. */
+@media (min-width: 900px) and (max-height: 640px) {
+  .editor > .palette { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .editor > .palette .btn--big { min-height: var(--tap); }
+  .editor > .palette .pal-updown { gap: 6px; }
+  .editor > .palette .pal-h {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+/* Portrait tablets: a two-column palette under the music, so it stays shorter than the music. */
+@media (min-width: 600px) and (max-width: 899px) {
   .palette {
-    display: grid; grid-template-columns: auto auto auto; justify-content: space-between;
-    grid-template-areas: "note len change" "note sign change";
+    display: grid; grid-template-columns: auto minmax(0, 1fr); justify-content: start; gap: 10px 28px;
+    grid-template-areas: "note len" "sign change";
   }
   .palette > .pal-group:nth-child(1) { grid-area: note; }
   .palette > .pal-group:nth-child(2) { grid-area: len; }
   .palette > .pal-group:nth-child(3) { grid-area: sign; }
   .palette > .pal-group:nth-child(4) { grid-area: change; }
-  .pal-change { display: grid; grid-template-columns: repeat(2, auto); align-content: start; }
 }
-@media (max-width: 1099px) {
-  .pal-change { flex-direction: row; flex-wrap: wrap; }
-}
-@media (max-width: 599px) {
+/* Portrait tablets and phones: the title gets its own row so it isn't cut short by the tools */
+@media (max-width: 899px) {
   .editor .screen-head { flex-wrap: wrap; }
   .editor .screen-title { order: 3; flex-basis: 100%; }
   .editor .head-tools { margin-left: auto; }
+}
+@media (max-width: 599px) {
   .editor { gap: 10px; }
   .editor-foot { gap: 8px 10px; padding: 6px 10px 8px; }
   .add-bar-word, .editor-foot .tap-hint { display: none; }
@@ -74,7 +115,6 @@
   .pal-valves .small { display: none; }
   .pal-len { min-width: 52px; }
   .pal-insert { display: none; }
-  .barcheck { margin: 8px 8px 0; }
 }
 .tempo-edit { display: flex; align-items: center; gap: 8px; }
 .tempo-label { font-weight: 800; color: var(--text-2); }
@@ -82,10 +122,13 @@
 
 /* Short, wide screens (a phone held sideways): the palette sits beside the music, in its compact phone form. */
 @media (max-height: 500px) and (min-width: 600px) {
-  .editor { grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
-  .editor > .screen-head { grid-column: 1 / -1; }
+  .editor {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); grid-template-rows: auto auto minmax(0, 1fr); gap: 10px;
+    grid-template-areas: "head head" "check pal" "score pal";
+  }
+  .editor:not(:has(> .barcheck)) { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head head" "score pal"; }
   .editor > .palette {
-    grid-column: 2; grid-row: 2; display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 12px;
+    display: grid; min-height: 0; grid-template-columns: 1fr; gap: 8px; padding: 10px 12px;
     overflow-y: auto; align-content: start;
   }
   .editor .pal-h, .editor .pal-word, .editor .pal-insert, .editor .pal-valves .small { display: none; }

@@ -52,7 +52,7 @@ export function EditorPalette({ event, canTie, onAction }: { event: NoteEvent | 
   return (
     <div className="palette card" role="toolbar" aria-label={t('pal.toolbar')}>
       <section className="pal-group pal-note" aria-label={t('pal.note')}>
-        <h3 className="pal-h">{t('pal.note')}</h3>
+        <h2 className="pal-h">{t('pal.note')}</h2>
         <div className="pal-note-row">
           <div className="pal-updown">
             <button className="btn btn--big" disabled={!isNote} onClick={() => onAction({ kind: 'step', delta: 1 })} aria-label={t('pal.higher')}>
@@ -62,7 +62,7 @@ export function EditorPalette({ event, canTie, onAction }: { event: NoteEvent | 
               <Icon name="down" size={28} strokeWidth={3} /> <span className="pal-word">{t('pal.lower')}</span>
             </button>
           </div>
-          <div className="pal-name" aria-live="polite" aria-label={isNote ? spokenName(event.pitch!) : event ? t('note.rest') : t('note.nothing')}>
+          <div className={`pal-name${isNote ? '' : ' pal-name--word'}`} aria-live="polite" aria-label={isNote ? spokenName(event.pitch!) : event ? t('note.rest') : t('note.nothing')}>
             {isNote ? noteName(event.pitch!) : event ? t('note.rest') : '—'}
             {isNote && <span className="now-oct">{event.pitch!.octave}</span>}
           </div>
@@ -73,8 +73,8 @@ export function EditorPalette({ event, canTie, onAction }: { event: NoteEvent | 
       </section>
 
       <section className="pal-group" aria-label={t('pal.length')}>
-        <h3 className="pal-h">{t('pal.length')}</h3>
-        <div className="pal-row pal-len-row">
+        <h2 className="pal-h">{t('pal.length')}</h2>
+        <div className="pal-row pal-len-row pal-lengths">
           {LENGTHS.map((l) => (
             <button key={l.d} className="btn pal-len" disabled={none} aria-pressed={event?.duration === l.d}
               aria-label={t('pal.withKey', l.label(), l.key)} onClick={() => onAction({ kind: 'duration', duration: l.d })}>
@@ -88,7 +88,7 @@ export function EditorPalette({ event, canTie, onAction }: { event: NoteEvent | 
       </section>
 
       <section className="pal-group" aria-label={t('pal.sign')}>
-        <h3 className="pal-h">{t('pal.sign')}</h3>
+        <h2 className="pal-h">{t('pal.sign')}</h2>
         <div className="pal-row pal-len-row">
           <button className="btn pal-sign" disabled={!isNote} aria-pressed={event?.pitch?.alter === 1} aria-label={t('pal.sharp')} onClick={() => onAction({ kind: 'alter', alter: 1 })}>♯</button>
           <button className="btn pal-sign" disabled={!isNote} aria-pressed={event?.pitch?.alter === -1} aria-label={t('pal.flat')} onClick={() => onAction({ kind: 'alter', alter: -1 })}>♭</button>
@@ -97,7 +97,7 @@ export function EditorPalette({ event, canTie, onAction }: { event: NoteEvent | 
       </section>
 
       <section className="pal-group" aria-label={t('pal.change')}>
-        <h3 className="pal-h">{t('pal.change')}</h3>
+        <h2 className="pal-h">{t('pal.change')}</h2>
         <div className="pal-row pal-change">
           <button className="btn" disabled={none} onClick={() => onAction({ kind: 'rest' })}>{event?.rest ? t('pal.makeNote') : t('pal.makeRest')}</button>
           <button className="btn pal-tie" disabled={!canTie} aria-pressed={!!event?.tie} onClick={() => onAction({ kind: 'tie' })}>

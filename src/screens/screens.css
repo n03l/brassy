@@ -21,7 +21,8 @@
 /* ---------- library ---------- */
 .library { display: grid; gap: 24px; }
 .lib-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-.week { padding: 12px 18px; display: flex; align-items: center; gap: 16px; }
+.week { padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.week-hint { flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--text-2); }
 .week-days { list-style: none; display: flex; gap: 8px; margin: 0; padding: 0; }
 .day { display: grid; justify-items: center; gap: 2px; }
 .day-circle {
@@ -116,9 +117,8 @@ section.plain-page { padding: 24px; }
 .hold-label { position: relative; }
 .hold-btn .hold-label { color: var(--text); }
 .lib-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 20px; font-size: 15px; }
-.lib-foot a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.lib-foot a { color: inherit; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
 .lib-source code { font-size: 14px; }
 .naming-btn { flex-direction: column; gap: 0; line-height: 1.2; }
 .naming-lang { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.75; }
-.redirect-uri code { font-size: 14px; background: var(--bg); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; user-select: all; }
 .redirect-uri code { font-size: 14px; background: var(--bg); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; user-select: all; }

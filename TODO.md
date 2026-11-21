@@ -23,6 +23,7 @@ Dropped **without** a warning (seen in Bella Ciao). Either support them or list 
 - [ ] Sixteenth notes: the model and importer support them, but the palette has no button for them
 
 ## Player
+- [ ] Phone held sideways: the loop panel needs a scroll inside the side column
 - [ ] Phone held upright (< 600px wide) hides the Trumpet, Click and Loop toggles (`.transport .toggles`), so silent
       playback, the metronome and loops can't be reached there (a phone held sideways shows them)
 - [ ] Phone held sideways: the editor palette (beside the music) needs a short scroll to reach Delete
