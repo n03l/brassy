@@ -51,7 +51,7 @@ export class ScoreController {
       alphaTab.NotationElement.GuitarTuning, alphaTab.NotationElement.EffectDynamics,
     ]) s.notation.elements.set(el, false);
     s.player.playerMode = opts.player ? alphaTab.PlayerMode.EnabledSynthesizer : alphaTab.PlayerMode.Disabled;
-    s.player.soundFont = `${BASE}soundfont/sonivox.sf2`;
+    s.player.soundFont = `${BASE}sound/trumpet.sf3`; // built by scripts/soundfont/build_trumpet.py
     s.player.scrollElement = scrollEl;
     s.player.scrollMode = alphaTab.ScrollMode.Continuous;
     s.player.scrollOffsetY = -40;

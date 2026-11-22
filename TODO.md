@@ -13,6 +13,8 @@ Listed in the import dialog's "Brassy left out…" warning (`skip.*` keys in `sr
 Dropped **without** a warning (seen in Bella Ciao). Either support them or list them in the warning:
 - [ ] Slurs, articulations (tenuto, staccato, accents), breath marks
 - [ ] Dynamics (p, f), crescendo and diminuendo
+      (playback has one loudness: the trumpet uses VSCO's loud recordings; `scripts/soundfont/build_trumpet.py` could
+      add the soft ones as a second velocity layer)
 - [ ] Tempo words ("Andante"); the tempo number is kept
 
 ## Notation

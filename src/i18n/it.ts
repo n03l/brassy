@@ -271,7 +271,7 @@ export const it: Messages = {
   'about.licence2': '(o, a tua scelta, di una versione successiva). Non ha alcuna garanzia.',
   'about.source': 'Codice sorgente',
   'about.thanks': 'Grazie',
-  'about.credits': 'Notazione e suono di alphaTab (MPL-2.0), font musicale Bravura (SIL OFL), SoundFont Sonivox (Apache-2.0), font Baloo 2 e Nunito (SIL OFL). Tutte le licenze:',
+  'about.credits': 'Notazione e suono di alphaTab (MPL-2.0), font musicale Bravura (SIL OFL), registrazioni di tromba di VSCO 2 CE (CC0), clic del metronomo Sonivox (Apache-2.0), font Baloo 2 e Nunito (SIL OFL). Tutte le licenze:',
   'about.notices': 'avvisi di terze parti',
 
   'set.gateTitle': 'Per i grandi',

@@ -76,6 +76,21 @@ Build with `GOOGLE_CLIENT_ID=... npm run build` and add `https://brassy.example.
 `https://brassy.example.org/` (redirect URI) to the Google OAuth client. A service worker needs HTTPS, which Caddy
 provides automatically.
 
+## Trumpet sound
+
+Playback uses `public/sound/trumpet.sf3`, a small SoundFont that holds only what Brassy plays: a trumpet made from
+real recordings (VSCO 2 CE, CC0) and the metronome click (from the Sonivox SoundFont that ships with alphaTab,
+Apache-2.0). The file is committed. To rebuild it (needs `numpy`, `soundfile` and `ffmpeg` with libvorbis; the
+recordings are downloaded from a pinned commit):
+
+```sh
+~/.venv/bin/python scripts/soundfont/build_trumpet.py
+```
+
+The script picks a loop in the steady part of each note, evens out its level so long notes don't pulse, and stores
+the samples as Ogg Vorbis. alphaTab's Vite plugin still copies its own `soundfont/` folder into the build; Brassy
+doesn't load or precache it.
+
 ## Licence and source code in builds
 
 The AGPL requires that everyone who uses a deployed copy can get its source code. `npm run build` takes care of

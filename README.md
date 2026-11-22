@@ -84,7 +84,8 @@ any later version. See [LICENSE](LICENSE). *About Brassy* in the app links to th
 
 Third-party parts keep their own licences, all compatible with the AGPL: alphaTab (MPL-2.0, whose "♪ alphaTab.net"
 attribution must stay visible in the rendered score), the Bravura music font, Baloo 2 and Nunito (SIL OFL 1.1),
-the Sonivox SoundFont (Apache-2.0), and React, idb and Workbox (MIT/ISC). *When the Saints Go Marching In* is a
-traditional public-domain melody; the beginner arrangement is part of Brassy.
+trumpet recordings from VSCO 2 CE (CC0), a metronome click from the Sonivox SoundFont (Apache-2.0), and React, idb
+and Workbox (MIT/ISC). *When the Saints Go Marching In* is a traditional public-domain melody; the beginner
+arrangement is part of Brassy.
 
 Want to run, change or host your own copy? See [DEVELOPMENT.md](DEVELOPMENT.md).

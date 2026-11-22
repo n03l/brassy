@@ -271,7 +271,7 @@ export const de: Messages = {
   'about.licence2': '(oder, nach deiner Wahl, einer späteren Version). Es gibt keine Garantie.',
   'about.source': 'Quellcode',
   'about.thanks': 'Danke',
-  'about.credits': 'Notensatz und Klang von alphaTab (MPL-2.0), die Notenschrift Bravura (SIL OFL), der Sonivox-SoundFont (Apache-2.0) und die Schriften Baloo 2 und Nunito (SIL OFL). Alle Lizenzen:',
+  'about.credits': 'Notensatz und Klang von alphaTab (MPL-2.0), die Notenschrift Bravura (SIL OFL), Trompetenaufnahmen aus VSCO 2 CE (CC0), ein Metronomklick von Sonivox (Apache-2.0) und die Schriften Baloo 2 und Nunito (SIL OFL). Alle Lizenzen:',
   'about.notices': 'Hinweise zu Drittanbietern',
 
   'set.gateTitle': 'Für Erwachsene',

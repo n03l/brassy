@@ -264,7 +264,7 @@ export const en = {
   'about.licence2': 'or (at your option) any later version. It comes with no warranty.',
   'about.source': 'Source code',
   'about.thanks': 'Thank you',
-  'about.credits': 'Music notation and sound by alphaTab (MPL-2.0), the Bravura music font (SIL OFL), the Sonivox SoundFont (Apache-2.0), and the Baloo 2 and Nunito fonts (SIL OFL). All licences:',
+  'about.credits': 'Music notation and sound by alphaTab (MPL-2.0), the Bravura music font (SIL OFL), trumpet recordings from VSCO 2 CE (CC0), a Sonivox metronome click (Apache-2.0), and the Baloo 2 and Nunito fonts (SIL OFL). All licences:',
   'about.notices': 'third-party notices',
 
   // settings

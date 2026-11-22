@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         // Everything needed to work offline: app, alphaTab core/worker/worklet, music font, SoundFont, seed song.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,musicxml}', 'font/Bravura.woff2', 'font/Bravura.woff', 'soundfont/sonivox.sf2'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,musicxml}', 'font/Bravura.woff2', 'font/Bravura.woff', 'sound/trumpet.sf3'],
         globIgnores: ['**/font/Bravura.svg'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
