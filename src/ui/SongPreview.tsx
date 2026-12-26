@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { Song } from "../model/types";
 import { STEPS } from '../model/types';
-import { durationTicks } from '../music/duration';
+import { barTicks, eventTicks } from '../music/duration';
 
 /** A tiny, decorative drawing of the first bars (no alphaTab needed for a card). */
 export function SongPreview({ song, bars = 2 }: { song: Song; bars?: number }) {
@@ -15,11 +15,11 @@ export function SongPreview({ song, bars = 2 }: { song: Song; bars?: number }) {
   };
   const items: ReactElement[] = [];
   shown.forEach((bar, bi) => {
-    const total = bar.events.reduce((t, e) => t + durationTicks(e.duration, e.dotted), 0) || 1;
+    const total = barTicks(bar.events) || 1;
     let t = 0;
     bar.events.forEach((e, i) => {
       const x = 4 + bi * barW + 10 + (t / total) * (barW - 20);
-      t += durationTicks(e.duration, e.dotted);
+      t += eventTicks(e);
       if (e.rest || !e.pitch) {
         items.push(<rect key={`${bi}-${i}`} x={x - 3} y={top + gap * 1.5} width={6} height={gap} rx={2} fill="#9aa5c0" />);
         return;

@@ -104,7 +104,7 @@ export const de: Messages = {
   'skip.barsAfter': (n) => `Takte nach Takt ${n}`,
   'skip.voices': 'zweite Stimmen',
   'skip.grace': 'Vorschläge',
-  'skip.tuplets': 'Triolen und andere N-tolen',
+  'skip.tuplets': 'N-tolen, die keine Triolen sind',
   'skip.lengths': 'sehr lange oder sehr kurze Noten',
   'skip.doubleDots': 'Doppelpunktierungen',
   'skip.chords': 'Akkorde (nur der höchste Ton wurde behalten)',
@@ -255,6 +255,7 @@ export const de: Messages = {
   'dur.eighth': 'Achtel',
   'dur.sixteenth': 'Sechzehntel',
   'dur.dotted': (name) => `punktierte ${name}`,
+  'dur.triplet': (name) => `Triolen-${name}`,
   'limit.songs': (n) => `Du kannst höchstens ${n} Stücke behalten. Lösche zuerst eins.`,
 
   'fing.title': 'Griffe',

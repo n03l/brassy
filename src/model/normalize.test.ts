@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assertCanonical, normalizeSong, SongFormatError } from './normalize';
-import { hostileSongRaw, sampleSong } from '../../test/fixtures';
+import { hostileSongRaw, sampleSong, tripletSong } from '../../test/fixtures';
 import { LIMITS } from './limits';
 import { toAlphaTex } from '../music/alphatex';
 import * as alphaTab from '@coderline/alphatab';
@@ -63,5 +63,16 @@ describe('normalizeSong', () => {
     expect(() => normalizeSong(null)).toThrow(SongFormatError);
     expect(() => normalizeSong([])).toThrow(SongFormatError);
     expect(() => normalizeSong({ title: 'x' })).toThrow(SongFormatError);
+  });
+});
+
+describe('triplets', () => {
+  it('are kept, and only `true` counts', () => {
+    const s = tripletSong();
+    expect(normalizeSong(structuredClone(s)).song).toEqual(s);
+    expect(() => assertCanonical(s)).not.toThrow();
+    const raw = structuredClone(s) as unknown as { bars: { events: Record<string, unknown>[] }[] };
+    raw.bars[0]!.events[2]!.triplet = 'yes';
+    expect(normalizeSong(raw).song.bars[0]!.events[2]).not.toHaveProperty('triplet');
   });
 });

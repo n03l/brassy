@@ -6,12 +6,17 @@ export const TPQ = 960;
 const BASE: Record<Duration, number> = { whole: 3840, half: 1920, quarter: 960, eighth: 480, sixteenth: 240 };
 const DENOM: Record<Duration, number> = { whole: 1, half: 2, quarter: 4, eighth: 8, sixteenth: 16 };
 
+/** A note length as the model stores it. */
+export type Length = Pick<NoteEvent, 'duration' | 'dotted' | 'triplet'>;
+
 export function durationTicks(d: Duration, dotted: boolean): number {
   return dotted ? (BASE[d] * 3) / 2 : BASE[d];
 }
 
-export function eventTicks(e: Pick<NoteEvent, 'duration' | 'dotted'>): number {
-  return durationTicks(e.duration, e.dotted);
+/** Always a whole number: every (dotted) length divides by 3. */
+export function eventTicks(e: Length): number {
+  const ticks = durationTicks(e.duration, e.dotted);
+  return e.triplet ? (ticks * 2) / 3 : ticks;
 }
 
 export function denominator(d: Duration): number {
@@ -59,6 +64,70 @@ export function splitTicks(ticks: number): Duration[] {
       left -= BASE[d];
     }
   }
+  return out;
+}
+
+const TRIPLET_CHOICES: (Length & { ticks: number })[] = (['half', 'quarter', 'eighth', 'sixteenth'] as Duration[]).map((d) => {
+  const length: Length = { duration: d, dotted: false, triplet: true };
+  return { ...length, ticks: eventTicks(length) };
+});
+
+/** Exact triplet length for a tick count, if one exists. */
+export function tripletForTicks(ticks: number): Length | undefined {
+  const c = TRIPLET_CHOICES.find((x) => x.ticks === ticks);
+  return c && { duration: c.duration, dotted: false, triplet: true };
+}
+
+/** The length `e` would have with `ticks` added, if it is a real one. Only a triplet note can stay a triplet. */
+export function lengthenedBy(e: Length, ticks: number): Length | undefined {
+  const total = eventTicks(e) + ticks;
+  return durationForTicks(total) ?? (e.triplet ? tripletForTicks(total) : undefined);
+}
+
+/**
+ * Lengths of the rests that fill a gap: one (dotted) rest when one fits exactly, otherwise the fewest plain rests.
+ * A gap left by an unfinished triplet starts with the triplet rest that gets back to the plain grid.
+ */
+export function restLengths(ticks: number): Length[] {
+  const one = durationForTicks(ticks) ?? tripletForTicks(ticks);
+  if (one) return [one];
+  const grid = BASE.sixteenth;
+  if (ticks % grid !== 0) {
+    let best: Length[] | undefined;
+    for (const { ticks: size, ...length } of TRIPLET_CHOICES) {
+      if (size > ticks || (ticks - size) % grid !== 0) continue;
+      const all = [length, ...restLengths(ticks - size)];
+      if (!best || all.length < best.length) best = all;
+    }
+    if (best) return best;
+  }
+  return splitTicks(ticks).map((duration) => ({ duration, dotted: false }));
+}
+
+/**
+ * Where each triplet group starts and stops (event indexes), for the bracket. A group ends once it holds three of
+ * its shortest note, or a multiple of that, or when the triplet notes end.
+ */
+export function tripletGroups(events: readonly Length[]): { start: number; stop: number }[] {
+  const out: { start: number; stop: number }[] = [];
+  let start = -1;
+  let sum = 0;
+  let shortest = Infinity;
+  events.forEach((e, i) => {
+    if (!e.triplet) return;
+    if (start < 0) {
+      start = i;
+      sum = 0;
+      shortest = Infinity;
+    }
+    const ticks = eventTicks(e);
+    sum += ticks;
+    shortest = Math.min(shortest, ticks);
+    if (sum % (3 * shortest) === 0 || !events[i + 1]?.triplet) {
+      out.push({ start, stop: i });
+      start = -1;
+    }
+  });
   return out;
 }
 

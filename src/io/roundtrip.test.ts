@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { toMusicXml, xmlEscape } from './musicxmlWrite';
 import { pitchKind, readScore, scoreToSong } from './importScore';
 import { toGuitarPro, toMidiFile } from './exportAlphaTab';
-import { sampleSong, HOSTILE_TEXT } from '../../test/fixtures';
+import { t } from '../i18n';
+import { sampleSong, tripletSong, HOSTILE_TEXT } from '../../test/fixtures';
 import type { Song } from '../model/types';
 import seedXml from '../../public/songs/when-the-saints.musicxml?raw';
 
@@ -79,5 +80,25 @@ describe('alphaTab exporters', () => {
     const hex = Array.from(midi, (b) => b.toString(16).padStart(2, '0')).join('');
     expect(hex).toMatch(/9[0-9a-f]3a[0-7][0-9a-f]/);
     expect(hex).toMatch(/c[0-9a-f]38/); // program change to 56 (0x38)
+  });
+});
+
+describe('triplets', () => {
+  it('survive MusicXML and Guitar Pro', () => {
+    const song = tripletSong();
+    const xml = toMusicXml(song);
+    // Three groups, each opened and closed once.
+    expect(xml.match(/<tuplet type="start"/g)).toHaveLength(3);
+    expect(xml.match(/<tuplet type="stop"/g)).toHaveLength(3);
+    for (const file of [bytes(xml), toGuitarPro(song)]) {
+      const back = scoreToSong(readScore(file), { concertPitch: false });
+      expect(back.warnings).toEqual([]);
+      expect(shape(back.song).bars).toEqual(shape(song).bars);
+    }
+  });
+
+  it('still reports other tuplets', () => {
+    const xml = toMusicXml(tripletSong()).replaceAll('<actual-notes>3</actual-notes>', '<actual-notes>5</actual-notes>');
+    expect(scoreToSong(readScore(bytes(xml)), { concertPitch: false }).warnings).toEqual([t('skip.tuplets')]);
   });
 });

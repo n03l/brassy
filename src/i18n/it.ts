@@ -104,7 +104,7 @@ export const it: Messages = {
   'skip.barsAfter': (n) => `le battute dopo la ${n}`,
   'skip.voices': 'seconde voci',
   'skip.grace': 'abbellimenti',
-  'skip.tuplets': 'terzine e altri gruppi irregolari',
+  'skip.tuplets': 'gruppi irregolari diversi dalle terzine',
   'skip.lengths': 'note molto lunghe o molto corte',
   'skip.doubleDots': 'doppi punti',
   'skip.chords': 'accordi (è stata tenuta solo la nota più alta)',
@@ -255,6 +255,7 @@ export const it: Messages = {
   'dur.eighth': 'croma',
   'dur.sixteenth': 'semicroma',
   'dur.dotted': (name) => `${name} col punto`,
+  'dur.triplet': (name) => `${name} in terzina`,
   'limit.songs': (n) => `Puoi tenere al massimo ${n} brani. Eliminane uno prima.`,
 
   'fing.title': 'Diteggiature',

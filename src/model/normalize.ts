@@ -3,7 +3,7 @@ import { isValidId, newId } from './ids';
 import type { Bar, Duration, NoteEvent, Pitch, Song } from './types';
 import { DURATIONS } from './types';
 import { isPitch, toMidi } from '../music/pitch';
-import { barCapacity, durationForTicks, splitTicks } from '../music/duration';
+import { barCapacity, restLengths } from '../music/duration';
 import { t } from '../i18n';
 
 export class SongFormatError extends Error {}
@@ -115,6 +115,7 @@ export function normalizeSong(raw: unknown, now = new Date().toISOString()): Nor
       const ev: NoteEvent = { id: uniqueId(re.id), rest, duration, dotted };
       if (pitch) ev.pitch = pitch;
       if (re.tie === true) ev.tie = true;
+      if (re.triplet === true) ev.triplet = true;
       bar.events.push(ev);
     }
     if (rb.repeatOpen === true) bar.repeatOpen = true;
@@ -197,11 +198,9 @@ export function emptyBar(sig: Pick<Song, 'beats' | 'beatType'>): Bar {
   return { id: newId(), events: restsForTicks(barCapacity(sig)) };
 }
 
-/** Rests that fill `ticks`: one (dotted) rest when one fits exactly, otherwise the fewest plain rests. */
+/** Rests that fill `ticks` (see restLengths). */
 export function restsForTicks(ticks: number): NoteEvent[] {
-  const one = durationForTicks(ticks);
-  if (one) return [{ id: newId(), rest: true, duration: one.duration, dotted: one.dotted }];
-  return splitTicks(ticks).map((d) => ({ id: newId(), rest: true, duration: d, dotted: false }));
+  return restLengths(ticks).map((l) => ({ id: newId(), rest: true, ...l }));
 }
 
 /** Strict check used before every write: the song must already be in canonical form. */

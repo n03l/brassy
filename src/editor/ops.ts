@@ -2,7 +2,7 @@ import type { Alter, Bar, Duration, NoteEvent, Pitch, Song } from '../model/type
 import { newId } from '../model/ids';
 import { restsForTicks } from '../model/normalize';
 import { LIMITS } from '../model/limits';
-import { barCapacity, barTicks, durationForTicks, eventTicks } from '../music/duration';
+import { barCapacity, barTicks, eventTicks, lengthenedBy } from '../music/duration';
 import { diatonicStep, toMidi } from '../music/pitch';
 import { EDIT_MAX_MIDI, EDIT_MIN_MIDI } from '../music/fingering';
 import type { EventRef } from '../player/ScoreController';
@@ -80,8 +80,9 @@ export function toggleDot(song: Song, ref: EventRef): Song {
 
 export function toggleRest(song: Song, ref: EventRef): Song {
   return updateEvent(song, ref, (e) => {
-    if (e.rest) return { id: e.id, rest: false, pitch: nearbyPitch(song, ref), duration: e.duration, dotted: e.dotted };
-    return { id: e.id, rest: true, duration: e.duration, dotted: e.dotted };
+    const length = { duration: e.duration, dotted: e.dotted, ...(e.triplet ? { triplet: e.triplet } : {}) };
+    if (e.rest) return { id: e.id, rest: false, pitch: nearbyPitch(song, ref), ...length };
+    return { id: e.id, rest: true, ...length };
   });
 }
 
@@ -182,9 +183,9 @@ export function lengthenLast(song: Song, barIndex: number): Song {
   const last = bar?.events.at(-1);
   if (!bar || !last) return song;
   const gap = barCapacity(song) - barTicks(bar.events);
-  const d = gap > 0 ? durationForTicks(eventTicks(last) + gap) : undefined;
+  const d = gap > 0 ? lengthenedBy(last, gap) : undefined;
   if (!d) return song;
-  return updateEvent(song, { bar: barIndex, event: bar.events.length - 1 }, (e) => ({ ...e, ...d }));
+  return updateEvent(song, { bar: barIndex, event: bar.events.length - 1 }, ({ triplet: _, ...e }) => ({ ...e, ...d }));
 }
 
 /** Move the notes that don't fit to the start of the next bar (a new bar is added at the end if needed). */

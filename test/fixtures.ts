@@ -1,4 +1,4 @@
-import type { Song } from '../src/model/types';
+import type { Duration, NoteEvent, Song, Step } from '../src/model/types';
 
 export const HOSTILE_TEXT = '<img src=x onerror=alert(1)>"\\ \n\u0007|. \\title "x"';
 
@@ -66,6 +66,27 @@ export function hostileSongRaw(): unknown {
       { id: 'dup', events: [] },
       'junk',
       { events: 'not a list' },
+    ],
+  };
+}
+
+/** Quarter- and eighth-note triplets, mixed lengths and a rest inside a triplet; every bar holds exactly 4 beats. */
+export function tripletSong(): Song {
+  const n = (id: string, step: Step, duration: Duration, more: Partial<NoteEvent> = {}): NoteEvent =>
+    ({ id, rest: false, pitch: { step, alter: 0, octave: 4 }, duration, dotted: false, ...more });
+  const triplet = true as const;
+  return {
+    ...sampleSong(),
+    bars: [
+      { id: 'b1', events: [
+        n('t1', 'G', 'quarter', { dotted: true }), n('t2', 'G', 'eighth'),
+        n('t3', 'B', 'quarter', { triplet }), n('t4', 'G', 'quarter', { triplet }), n('t5', 'F', 'quarter', { triplet }),
+      ] },
+      { id: 'b2', events: [
+        n('t6', 'E', 'half'),
+        n('t7', 'E', 'eighth', { triplet }), { id: 't8', rest: true, duration: 'eighth', dotted: false, triplet }, n('t9', 'D', 'eighth', { triplet }),
+        n('t10', 'D', 'quarter', { triplet }), n('t11', 'C', 'eighth', { triplet }),
+      ] },
     ],
   };
 }

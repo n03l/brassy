@@ -119,7 +119,9 @@ export function scoreToSong(score: Score, opts: ConvertOptions): ConvertResult {
         skipped.add(t('skip.grace'));
         continue;
       }
-      if (beat.hasTuplet) skipped.add(t('skip.tuplets'));
+      // Any 3:2 ratio is a triplet (6:4 is two of them). Other tuplets are kept as plain notes.
+      const triplet = beat.hasTuplet && beat.tupletNumerator * 2 === beat.tupletDenominator * 3;
+      if (beat.hasTuplet && !triplet) skipped.add(t('skip.tuplets'));
       let duration = DURATION_MAP.get(beat.duration);
       if (!duration) {
         duration = beat.duration < AtDuration.Whole ? 'whole' : 'sixteenth';
@@ -127,6 +129,7 @@ export function scoreToSong(score: Score, opts: ConvertOptions): ConvertResult {
       }
       if (beat.dots > 1) skipped.add(t('skip.doubleDots'));
       const ev: NoteEvent = { id: newId(), rest: true, duration, dotted: beat.dots >= 1 };
+      if (triplet) ev.triplet = true;
       if (!beat.isRest && beat.notes.length > 0) {
         if (beat.notes.length > 1) skipped.add(t('skip.chords'));
         const note = beat.notes.reduce((a, b) => (b.displayValue > a.displayValue ? b : a));

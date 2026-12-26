@@ -7,7 +7,7 @@ import { ScoreController } from '../player/ScoreController';
 import { useHistory } from '../editor/useHistory';
 import * as ops from '../editor/ops';
 import { EditorPalette, type PaletteAction } from '../editor/EditorPalette';
-import { canBePickup, canLengthenLast, checkBars, fillLabel, issueMessage } from '../music/barCheck';
+import { canBePickup, canFill, canLengthenLast, checkBars, fillLabel, issueMessage } from '../music/barCheck';
 import { listVersions, saveSong } from '../db/repo';
 import type { SongVersion } from '../db/db';
 import { Icon } from '../ui/Icon';
@@ -211,7 +211,9 @@ function Editor({ initial: initialProp }: { initial: Song }) {
           <div className="barcheck-fixes">
             {firstIssue.kind === 'short' ? (
               <>
-                <button className="btn btn--small" onClick={() => commit(ops.fillWithRests(song, firstIssue.bar), sel, false)}>{fillLabel(firstIssue)}</button>
+                {canFill(firstIssue) && (
+                  <button className="btn btn--small" onClick={() => commit(ops.fillWithRests(song, firstIssue.bar), sel, false)}>{fillLabel(firstIssue)}</button>
+                )}
                 {!song.bars[firstIssue.bar]!.pickup && canBePickup(song, firstIssue.bar) && (
                   <button className="btn btn--small" onClick={() => commit(ops.togglePickup(song, firstIssue.bar), sel, false)}>{t('edit.makePickup')}</button>
                 )}

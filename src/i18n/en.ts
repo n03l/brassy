@@ -104,7 +104,7 @@ export const en = {
   'skip.barsAfter': (n: number) => `bars after bar ${n}`,
   'skip.voices': 'second voices',
   'skip.grace': 'grace notes',
-  'skip.tuplets': 'triplets and other tuplets',
+  'skip.tuplets': 'tuplets that are not triplets',
   'skip.lengths': 'very long or very short notes',
   'skip.doubleDots': 'double dots',
   'skip.chords': 'chords (only the top note was kept)',
@@ -246,6 +246,7 @@ export const en = {
   'dur.eighth': 'eighth',
   'dur.sixteenth': 'sixteenth',
   'dur.dotted': (name: string) => `dotted ${name}`,
+  'dur.triplet': (name: string) => `triplet ${name}`,
   'limit.songs': (n: number) => `You can keep up to ${n} songs. Delete one first.`,
 
   // fingering chart

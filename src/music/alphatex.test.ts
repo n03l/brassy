@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import { toAlphaTex, TRUMPET_PROGRAM } from './alphatex';
-import { sampleSong, HOSTILE_TEXT } from '../../test/fixtures';
+import { sampleSong, tripletSong, HOSTILE_TEXT } from '../../test/fixtures';
 import type { Song } from '../model/types';
 
 function load(song: Song) {
@@ -109,5 +109,15 @@ describe('concertPitch', () => {
     expect(concertPitch({ step: 'F', alter: 1, octave: 4 })).toEqual({ step: 'E', alter: 0, octave: 4 });
     expect(concertPitch({ step: 'G', alter: -1, octave: 4 })).toEqual({ step: 'F', alter: -1, octave: 4 });
     expect(concertPitch({ step: 'C', alter: -1, octave: 5 })).toEqual({ step: 'A', alter: 0, octave: 4 }); // Bbb → A
+  });
+});
+
+describe('triplets', () => {
+  it('fit their bar, so no note sounds together with the next bar', () => {
+    const midi = new alphaTab.midi.MidiFile();
+    new alphaTab.midi.MidiFileGenerator(load(tripletSong()), new alphaTab.Settings(), new alphaTab.midi.AlphaSynthMidiFileHandler(midi)).generate();
+    const starts = midi.tracks.flatMap((t) => t.events)
+      .filter((e) => e instanceof alphaTab.midi.NoteOnEvent && e.noteVelocity > 0).map((e) => e.tick);
+    expect(starts).toEqual([0, 1440, 1920, 2560, 3200, 3840, 5760, 6400, 6720, 7360]);
   });
 });

@@ -1,8 +1,8 @@
 import type { Bar, NoteEvent, Song } from '../model/types';
-import { durationTicks, TPQ } from '../music/duration';
+import { eventTicks, TPQ, tripletGroups } from '../music/duration';
 
-/** Divisions per quarter: 8 so a dotted sixteenth (3) is a whole number. */
-const DIVISIONS = 8;
+/** Divisions per quarter: 24 so a dotted sixteenth (9) and a sixteenth triplet (4) are whole numbers. */
+const DIVISIONS = 24;
 const TICKS_PER_DIVISION = TPQ / DIVISIONS;
 
 /** Escape text for XML content and attribute values. */
@@ -66,10 +66,14 @@ function measure(song: Song, bar: Bar, i: number): string[] {
   if (bar.marker) {
     o.push(`      <direction placement="above"><direction-type><rehearsal>${xmlEscape(bar.marker)}</rehearsal></direction-type></direction>`);
   }
+  const groups = tripletGroups(bar.events);
+  const starts = new Set(groups.map((g) => g.start));
+  const stops = new Set(groups.map((g) => g.stop));
   bar.events.forEach((e, j) => {
     // The next event in score order; an empty bar in between breaks a tie (cleanTies enforces the same).
     const after = j + 1 < bar.events.length ? bar.events[j + 1] : next?.events[0];
-    o.push(noteXml(e, !!after?.tie));
+    const tuplet = (starts.has(j) ? '<tuplet type="start" bracket="yes"/>' : '') + (stops.has(j) ? '<tuplet type="stop"/>' : '');
+    o.push(noteXml(e, !!after?.tie, tuplet));
   });
 
   const endingStops = bar.ending && !sameEnding(next?.ending, bar.ending);
@@ -84,18 +88,19 @@ function measure(song: Song, bar: Bar, i: number): string[] {
   return o;
 }
 
-/** One <note>. `tieStart`: the next note continues this one. */
-function noteXml(e: NoteEvent, tieStart: boolean): string {
-  const dur = durationTicks(e.duration, e.dotted) / TICKS_PER_DIVISION;
+/** One <note>. `tieStart`: the next note continues this one. `tuplet`: bracket marks for its <notations>. */
+function noteXml(e: NoteEvent, tieStart: boolean, tuplet: string): string {
+  const dur = eventTicks(e) / TICKS_PER_DIVISION;
   const type = `<voice>1</voice><type>${e.duration === 'sixteenth' ? '16th' : e.duration}</type>${e.dotted ? '<dot/>' : ''}`;
-  if (e.rest || !e.pitch) return `      <note><rest/><duration>${dur}</duration>${type}</note>`;
+  const time = e.triplet ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>' : '';
+  const wrap = (s: string) => (s ? `<notations>${s}</notations>` : '');
+  if (e.rest || !e.pitch) return `      <note><rest/><duration>${dur}</duration>${type}${time}${wrap(tuplet)}</note>`;
   const p = e.pitch;
   const alter = p.alter ? `<alter>${p.alter}</alter>` : '';
   const acc = p.alter === 1 ? '<accidental>sharp</accidental>' : p.alter === -1 ? '<accidental>flat</accidental>' : '';
-  // MusicXML order: pitch, duration, tie*, voice, type, dot, accidental, notations.
+  // MusicXML order: pitch, duration, tie*, voice, type, dot, accidental, time-modification, notations.
   const stop = !!e.tie;
   const ties = (stop ? '<tie type="stop"/>' : '') + (tieStart ? '<tie type="start"/>' : '');
   const tied = (stop ? '<tied type="stop"/>' : '') + (tieStart ? '<tied type="start"/>' : '');
-  const notations = tied ? `<notations>${tied}</notations>` : '';
-  return `      <note><pitch><step>${p.step}</step>${alter}<octave>${p.octave}</octave></pitch><duration>${dur}</duration>${ties}${type}${acc}${notations}</note>`;
+  return `      <note><pitch><step>${p.step}</step>${alter}<octave>${p.octave}</octave></pitch><duration>${dur}</duration>${ties}${type}${acc}${time}${wrap(tied + tuplet)}</note>`;
 }

@@ -1,5 +1,5 @@
 import type { Bar, Song } from '../model/types';
-import { barCapacity, barTicks, durationForTicks, eventTicks, splitTicks, ticksToBeats } from './duration';
+import { barCapacity, barTicks, lengthenedBy, restLengths, ticksToBeats } from './duration';
 import { t } from '../i18n';
 
 export type BarIssue = { bar: number; ticks: number; capacity: number; kind: 'short' | 'long' };
@@ -17,11 +17,14 @@ export function checkBars(song: Song): BarIssue[] {
   return out;
 }
 
-/** "3", "2½", "1¼"… */
+const FRACTIONS: [number, string][] = [[1 / 2, '½'], [1 / 4, '¼'], [3 / 4, '¾'], [1 / 3, '⅓'], [2 / 3, '⅔']];
+
+/** "3", "2½", "1⅓"… */
 export function beatsText(n: number): string {
   const whole = Math.floor(n + 1e-9);
   const frac = n - whole;
-  const f = Math.abs(frac - 0.5) < 1e-6 ? '½' : Math.abs(frac - 0.25) < 1e-6 ? '¼' : Math.abs(frac - 0.75) < 1e-6 ? '¾' : frac > 1e-6 ? `.${String(Math.round(frac * 100)).padStart(2, '0')}` : '';
+  const known = FRACTIONS.find(([v]) => Math.abs(frac - v) < 1e-6);
+  const f = known ? known[1] : frac > 1e-6 ? `.${String(Math.round(frac * 100)).padStart(2, '0')}` : '';
   return whole === 0 && f ? f : `${whole}${f}`;
 }
 
@@ -36,13 +39,18 @@ export function issueMessage(issue: BarIssue, song: Pick<Song, 'beatType'>): str
 
 /** Label for the "fill with rests" fix, e.g. "Add a quarter rest". */
 export function fillLabel(issue: BarIssue): string {
-  const gap = issue.capacity - issue.ticks;
-  const one = durationForTicks(gap);
-  if (one) {
+  const lengths = restLengths(issue.capacity - issue.ticks);
+  const one = lengths[0];
+  if (one && lengths.length === 1) {
     const name = t(`dur.${one.duration}`);
-    return t('bar.fillOne', one.dotted ? t('dur.dotted', name) : name);
+    return t('bar.fillOne', one.triplet ? t('dur.triplet', name) : one.dotted ? t('dur.dotted', name) : name);
   }
-  return t('bar.fillMany', splitTicks(gap).length);
+  return t('bar.fillMany', lengths.length);
+}
+
+/** False when the gap is smaller than any rest (triplets can leave a third of a sixteenth). */
+export function canFill(issue: BarIssue): boolean {
+  return issue.kind === 'short' && restLengths(issue.capacity - issue.ticks).length > 0;
 }
 
 /** Only the first or last bar can be a pickup, and only when it has notes and is not too long. */
@@ -57,5 +65,5 @@ export function canBePickup(song: Pick<Song, 'bars' | 'beats' | 'beatType'>, bar
 export function canLengthenLast(bar: Bar, issue: BarIssue): boolean {
   const last = bar.events.at(-1);
   if (!last || issue.kind !== 'short') return false;
-  return !!durationForTicks(eventTicks(last) + issue.capacity - issue.ticks);
+  return !!lengthenedBy(last, issue.capacity - issue.ticks);
 }

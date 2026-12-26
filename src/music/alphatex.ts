@@ -74,7 +74,7 @@ function barTex(song: Song, bar: Bar, index: number, concert: boolean): string {
   if (bar.marker) parts.push(`\\section ${texString(bar.marker)}`);
   if (bar.doubleBar) parts.push('\\db');
 
-  const events: Pick<NoteEvent, 'rest' | 'pitch' | 'duration' | 'dotted' | 'tie'>[] = bar.events.length
+  const events: Pick<NoteEvent, 'rest' | 'pitch' | 'duration' | 'dotted' | 'tie' | 'triplet'>[] = bar.events.length
     ? bar.events
     : splitTicks(barCapacity(song)).map((d) => ({ rest: true, duration: d, dotted: false }));
   let current = 0;
@@ -84,7 +84,7 @@ function barTex(song: Song, bar: Bar, index: number, concert: boolean): string {
       parts.push(`:${den}`);
       current = den;
     }
-    const props = [e.tie && !e.rest ? 't' : '', e.dotted ? 'd' : ''].filter(Boolean).join(' ');
+    const props = [e.tie && !e.rest ? 't' : '', e.dotted ? 'd' : '', e.triplet ? 'tu 3' : ''].filter(Boolean).join(' ');
     parts.push(pitchTex(e, concert) + (props ? `{${props}}` : ''));
   }
   return parts.join(' ');

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as ops from './ops';
 import { checkBars, issueMessage, fillLabel, canLengthenLast, beatsText } from '../music/barCheck';
-import { sampleSong } from '../../test/fixtures';
+import { eventTicks, restLengths } from '../music/duration';
+import { sampleSong, tripletSong } from '../../test/fixtures';
 import { assertCanonical } from '../model/normalize';
 import { toMidi } from '../music/pitch';
 import { createBlankSong } from '../model/songOps';
@@ -108,5 +109,45 @@ describe('tempo', () => {
     expect(ops.stepTempo(s, 1)).toBe(s);
     expect(ops.setTempo(s, 1).tempo).toBe(30);
     assertCanonical(ops.setTempo(sampleSong(), 123));
+  });
+});
+
+describe('triplets', () => {
+  it('fill their bar exactly', () => {
+    expect(checkBars(tripletSong())).toEqual([]);
+  });
+  it('stay triplets when turned into a rest and back', () => {
+    const s = ops.toggleRest(tripletSong(), r(0, 3));
+    expect(s.bars[0]!.events[3]).toEqual({ id: 't4', rest: true, duration: 'quarter', dotted: false, triplet: true });
+    expect(ops.toggleRest(s, r(0, 3)).bars[0]!.events[3]).toMatchObject({ rest: false, triplet: true });
+  });
+  it('can be completed again after deleting a note', () => {
+    const s = ops.deleteEvent(tripletSong(), r(0, 4)).song;
+    const issue = checkBars(s)[0]!;
+    expect(issueMessage(issue, s)).toBe('Bar 1 has 3⅓ beats — it needs 4');
+    expect(fillLabel(issue)).toBe('Add a triplet quarter rest');
+    const filled = ops.fillWithRests(s, 0);
+    expect(checkBars(filled)).toEqual([]);
+    expect(filled.bars[0]!.events.at(-1)).toMatchObject({ rest: true, duration: 'quarter', triplet: true });
+    expect(canLengthenLast(s.bars[0]!, issue)).toBe(true);
+    const longer = ops.lengthenLast(s, 0);
+    expect(longer.bars[0]!.events.at(-1)).toMatchObject({ duration: 'half', triplet: true });
+    expect(checkBars(longer)).toEqual([]);
+    assertCanonical(filled);
+    assertCanonical(longer);
+  });
+  it('lose the mark when lengthened to a plain note', () => {
+    const s = tripletSong();
+    s.bars[0]!.events = [{ ...s.bars[0]!.events[4]!, duration: 'half' }]; // 1⅓ beats
+    s.beats = 2;
+    const longer = ops.lengthenLast(s, 0);
+    expect(longer.bars[0]!.events[0]).toMatchObject({ duration: 'half', dotted: false });
+    expect(longer.bars[0]!.events[0]).not.toHaveProperty('triplet');
+  });
+  it('fills every gap triplets can leave, except one too small for any rest', () => {
+    for (let gap = 80; gap <= 3840; gap += 80) {
+      const sum = restLengths(gap).reduce((n, d) => n + eventTicks(d), 0);
+      expect(sum).toBe(gap === 80 ? 0 : gap);
+    }
   });
 });

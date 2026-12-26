@@ -8,8 +8,11 @@ export type Pitch = { step: Step; alter: Alter; octave: number };
 
 export type Duration = 'whole' | 'half' | 'quarter' | 'eighth' | 'sixteenth';
 
-/** `tie: true` means this note continues the previous note (same pitch, no new attack). */
-export type NoteEvent = { id: string; rest: boolean; pitch?: Pitch; duration: Duration; dotted: boolean; tie?: true };
+/**
+ * `tie: true` means this note continues the previous note (same pitch, no new attack).
+ * `triplet: true` means it lasts 2/3 of its written length (three in the time of two).
+ */
+export type NoteEvent = { id: string; rest: boolean; pitch?: Pitch; duration: Duration; dotted: boolean; tie?: true; triplet?: true };
 
 export type Bar = {
   id: string;

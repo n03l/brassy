@@ -4,7 +4,8 @@ Open work for Brassy. Keep items short. Remove an item when it ships, and say in
 
 ## Music the importer drops
 Listed in the import dialog's "Brassy left out…" warning (`skip.*` keys in `src/i18n`):
-- [ ] Triplets and other tuplets
+- [ ] Tuplets other than triplets. They become plain notes, so the bar is too long and its last notes play on top of
+      the next bar
 - [ ] Grace notes
 - [ ] Second voices, chords (only the top note is kept), extra staves, other parts
 - [ ] Time signature changes and tempo changes during the song
@@ -23,6 +24,7 @@ Dropped **without** a warning (seen in Bella Ciao). Either support them or list 
 
 ## Editor
 - [ ] Sixteenth notes: the model and importer support them, but the palette has no button for them
+- [ ] Triplets: imported ones are shown, played, kept and exported, but the palette has no button to make or undo them
 
 ## Player
 - [ ] Phone held sideways: the loop panel needs a scroll inside the side column
